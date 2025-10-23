@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Study Buddy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .success-message {
+            background: #4CAF50;
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .matches-section {
+            margin-top: 3rem;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 20px;
+            display: none;
+        }
+
+        .match-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .match-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .match-details {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .chat-btn {
+            background: #667eea;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chat-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .form-card {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Study Buddy</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="matching.html">Register</a></li>
+                <li><a href="chat.html">Chat</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <h2 class="form-title">Join Study Buddy</h2>
+            
+            <div class="success-message" id="successMessage">
+                Registration successful! Finding your study matches...
+            </div>
+
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" name="lastName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="course">Course/Subject</label>
+                    <select id="course" name="course" required>
+                        <option value="">Select your course...</option>
+                        <option value="Programming">Programming</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Science">Science</option>
+                        <option value="Business">Business</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="level">Education Level</label>
+                    <select id="level" name="level" required>
+                        <option value="">Select your level...</option>
+                        <option value="High School">High School</option>
+                        <option value="College">College</option>
+                        <option value="University">University</option>
+                        <option value="Graduate">Graduate</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="learningStyle">Learning Style</label>
+                    <select id="learningStyle" name="learningStyle" required>
+                        <option value="">Select your style...</option>
+                        <option value="Visual">Visual</option>
+                        <option value="Auditory">Auditory</option>
+                        <option value="Kinesthetic">Kinesthetic</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="availability">Availability</label>
+                    <select id="availability" name="availability" required>
+                        <option value="">Select your availability...</option>
+                        <option value="Morning">Morning</option>
+                        <option value="Afternoon">Afternoon</option>
+                        <option value="Evening">Evening</option>
+                        <option value="Weekend">Weekend</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">Register & Find Matches</button>
+            </form>
+
+            <div class="matches-section" id="matchesSection">
+                <h3>Your Study Matches</h3>
+                <div id="matchesContainer">
+                    <!-- Matches will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple Study Buddy JavaScript
+        class SimpleStudyBuddy {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('studyBuddyUsers')) || [];
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                const form = document.getElementById('registrationForm');
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleRegistration();
+                });
+            }
+
+            handleRegistration() {
+                const formData = {
+                    firstName: document.getElementById('firstName').value,
+                    lastName: document.getElementById('lastName').value,
+                    course: document.getElementById('course').value,
+                    level: document.getElementById('level').value,
+                    learningStyle: document.getElementById('learningStyle').value,
+                    availability: document.getElementById('availability').value,
+                    id: Date.now()
+                };
+
+                // Save user
+                this.users.push(formData);
+                localStorage.setItem('studyBuddyUsers', JSON.stringify(this.users));
+
+                // Show success message
+                document.getElementById('successMessage').style.display = 'block';
+                
+                // Find matches
+                setTimeout(() => {
+                    this.findMatches(formData);
+                }, 1000);
+            }
+
+            findMatches(currentUser) {
+                const matches = this.users.filter(user => 
+                    user.id !== currentUser.id && 
+                    (user.course === currentUser.course || 
+                     user.learningStyle === currentUser.learningStyle ||
+                     user.availability === currentUser.availability)
+                );
+
+                this.displayMatches(matches);
+            }
+
+            displayMatches(matches) {
+                const matchesSection = document.getElementById('matchesSection');
+                const matchesContainer = document.getElementById('matchesContainer');
+                
+                matchesSection.style.display = 'block';
+                
+                if (matches.length === 0) {
+                    matchesContainer.innerHTML = '<p>No matches found yet. Check back later!</p>';
+                    return;
+                }
+
+                matchesContainer.innerHTML = matches.map(match => `
+                    <div class="match-card">
+                        <div class="match-name">${match.firstName} ${match.lastName}</div>
+                        <div class="match-details">
+                            <strong>Course:</strong> ${match.course}<br>
+                            <strong>Level:</strong> ${match.level}<br>
+                            <strong>Learning Style:</strong> ${match.learningStyle}<br>
+                            <strong>Available:</strong> ${match.availability}
+                        </div>
+                        <button class="chat-btn" onclick="window.location.href='chat.html?user=${match.id}'">
+                            Start Chat
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            new SimpleStudyBuddy();
+        });
+    </script>
+</body>
+</html>
