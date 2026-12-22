@@ -10,6 +10,7 @@ import csv
 from datetime import datetime
 from typing import List, Dict, Optional
 import os
+import tempfile
 
 class Student:
     """Represents a student with their information and study preferences"""
@@ -39,8 +40,9 @@ class Student:
         if learning_style:
             self.study_preferences['learning_style'] = learning_style
         if availability:
-            self.study_preferences['availability'].append(availability)
-        if study_goal:
+            if availability not in self.study_preferences['availability']:
+                self.study_preferences['availability'].append(availability)
+        if study_goal and study_goal not in self.study_preferences['study_goals']:
             self.study_preferences['study_goals'].append(study_goal)
     
     def to_dict(self) -> Dict:
@@ -92,8 +94,9 @@ class StudyGroup:
         self.created_at = datetime.now().isoformat()
     
     def add_member(self, student: Student) -> bool:
-        """Add a student to the study group"""
-        if len(self.members) < self.max_members:
+        """Add a student, unless the group is full or they are already in it"""
+        already_in = any(member.student_id == student.student_id for member in self.members)
+        if not already_in and len(self.members) < self.max_members:
             self.members.append(student)
             return True
         return False
@@ -153,7 +156,7 @@ class StudentManagementSystem:
         """Load student and study group data from JSON file"""
         if os.path.exists(self.data_file):
             try:
-                with open(self.data_file, 'r') as f:
+                with open(self.data_file, 'r', encoding='utf-8') as f:
                     data = json.load(f)
                 
                 # Load students
@@ -179,8 +182,9 @@ class StudentManagementSystem:
                     
                     self.study_groups.append(group)
                     
-            except (json.JSONDecodeError, KeyError) as e:
-                print(f"Error loading data: {e}")
+            except (ValueError, KeyError, TypeError, AttributeError) as e:
+                # Stop here: carrying on would save an empty list over the damaged file
+                raise ValueError(f"{self.data_file} is damaged and was left as it is: {e!r}") from e
     
     def save_data(self):
         """Save all data to JSON file"""
@@ -190,12 +194,11 @@ class StudentManagementSystem:
             'last_updated': datetime.now().isoformat()
         }
         
-        try:
-            with open(self.data_file, 'w') as f:
-                json.dump(data, f, indent=2)
-            print(f"Data saved to {self.data_file}")
-        except Exception as e:
-            print(f"Error saving data: {e}")
+        # Write a new file, then swap it in, so a crash can't leave half a file
+        temporary = f"{self.data_file}.tmp"
+        with open(temporary, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=2)
+        os.replace(temporary, self.data_file)
     
     def add_student(self, student: Student) -> bool:
         """Add a new student to the system"""
@@ -217,11 +220,19 @@ class StudentManagementSystem:
     
     def create_study_group(self, name: str, subject: str, max_members: int = 6) -> StudyGroup:
         """Create a new study group"""
-        group_id = f"GROUP_{len(self.study_groups) + 1:03d}"
+        numbers = [int(group.group_id.rsplit('_', 1)[-1]) for group in self.study_groups]
+        group_id = f"GROUP_{max(numbers, default=0) + 1:03d}"
         group = StudyGroup(group_id, name, subject, max_members)
         self.study_groups.append(group)
         self.save_data()
         return group
+    
+    def join_group(self, group: StudyGroup, student: Student) -> bool:
+        """Add a student to a group and save it"""
+        if not group.add_member(student):
+            return False
+        self.save_data()
+        return True
     
     def find_compatible_students(self, subject: str, min_gpa: float = 0.0) -> List[Student]:
         """Find students interested in a specific subject with minimum GPA"""
@@ -242,7 +253,8 @@ class StudentManagementSystem:
         
         # Find compatible study groups
         for group in self.study_groups:
-            if (group.subject in student.study_preferences['subjects'] and 
+            if (group.subject in student.study_preferences['subjects'] and
+                all(member.student_id != student_id for member in group.members) and
                 len(group.members) < group.max_members):
                 recommendations.append({
                     'type': 'study_group',
@@ -252,28 +264,27 @@ class StudentManagementSystem:
                     'available_spots': group.max_members - len(group.members)
                 })
         
-        # Find compatible students
-        compatible_students = self.find_compatible_students(
-            student.study_preferences['subjects'][0] if student.study_preferences['subjects'] else ''
-        )
-        
-        for comp_student in compatible_students:
-            if comp_student.student_id != student_id:
-                recommendations.append({
+        # Find students who share any subject, most shared subjects first
+        subjects = student.study_preferences['subjects']
+        buddies = []
+        for other in self.students:
+            common = [s for s in other.study_preferences['subjects'] if s in subjects]
+            if common and other.student_id != student_id:
+                buddies.append({
                     'type': 'study_buddy',
-                    'student_id': comp_student.student_id,
-                    'name': comp_student.name,
-                    'program': comp_student.program,
-                    'common_subjects': [s for s in comp_student.study_preferences['subjects'] 
-                                      if s in student.study_preferences['subjects']]
+                    'student_id': other.student_id,
+                    'name': other.name,
+                    'program': other.program,
+                    'common_subjects': common
                 })
+        recommendations.extend(sorted(buddies, key=lambda buddy: -len(buddy['common_subjects'])))
         
         return recommendations
     
     def export_to_csv(self, filename: str = "students_export.csv"):
         """Export student data to CSV file"""
         try:
-            with open(filename, 'w', newline='') as csvfile:
+            with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
                 fieldnames = ['student_id', 'name', 'email', 'program', 'year', 'gpa', 
                              'subjects', 'learning_style', 'created_at']
                 writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
@@ -295,7 +306,7 @@ class StudentManagementSystem:
             
             print(f"Student data exported to {filename}")
             return True
-        except Exception as e:
+        except OSError as e:
             print(f"Error exporting to CSV: {e}")
             return False
     
@@ -322,8 +333,9 @@ def main():
     print("🎓 Student Management System")
     print("=" * 40)
     
-    # Initialize the system
-    sms = StudentManagementSystem()
+    # Start from an empty file each time, so running the demo twice gives the same result
+    data_file = os.path.join(tempfile.mkdtemp(), "student_data.json")
+    sms = StudentManagementSystem(data_file)
     
     # Create sample students
     students_data = [
@@ -352,11 +364,11 @@ def main():
     # Add members to groups
     cs_students = sms.find_compatible_students("Programming")
     for student in cs_students[:3]:
-        cs_group.add_member(student)
+        sms.join_group(cs_group, student)
     
     math_students = sms.find_compatible_students("Calculus")
     for student in math_students[:2]:
-        math_group.add_member(student)
+        sms.join_group(math_group, student)
     
     print(f"✅ CS Group: {len(cs_group.members)} members")
     print(f"✅ Math Group: {len(math_group.members)} members")
@@ -364,6 +376,7 @@ def main():
     # Add study sessions
     cs_group.add_session("2025-01-15", "Data Structures", 120)
     math_group.add_session("2025-01-16", "Differential Equations", 90)
+    sms.save_data()
     
     # Generate recommendations
     print("\n🔍 Generating study recommendations...")
@@ -378,7 +391,7 @@ def main():
     
     # Export data
     print("\n📊 Exporting data...")
-    sms.export_to_csv("students_export.csv")
+    sms.export_to_csv(os.path.join(os.path.dirname(data_file), "students_export.csv"))
     
     # Show system statistics
     print("\n📈 System Statistics:")
@@ -389,7 +402,7 @@ def main():
     print(f"Average GPA: {stats['average_gpa']:.2f}")
     
     print("\n🎉 Student Management System demonstration completed!")
-    print("Data saved to student_data.json")
+    print(f"Data saved to {data_file}")
 
 if __name__ == "__main__":
     main()

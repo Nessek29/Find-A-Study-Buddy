@@ -1,0 +1,7 @@
+{
+  "name": "find-a-study-buddy",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -3,365 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find study partners who share your course and your free time.">
     <title>Chat - Study Buddy</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            color: #333;
-        }
-
-        .navbar {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            padding: 1rem 0;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        .nav-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 2rem;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: white;
-            text-decoration: none;
-        }
-
-        .nav-links {
-            display: flex;
-            list-style: none;
-            gap: 2rem;
-        }
-
-        .nav-links a {
-            color: white;
-            text-decoration: none;
-            padding: 0.5rem 1rem;
-            border-radius: 25px;
-            transition: all 0.3s ease;
-        }
-
-        .nav-links a:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 2rem auto;
-            padding: 0 2rem;
-        }
-
-        .chat-container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            height: 600px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .chat-header {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            padding: 1rem 2rem;
-            border-radius: 20px 20px 0 0;
-            font-weight: bold;
-            text-align: center;
-        }
-
-        .chat-messages {
-            flex: 1;
-            padding: 1rem;
-            overflow-y: auto;
-            background: #f8f9fa;
-        }
-
-        .message {
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: flex-end;
-        }
-
-        .message.sent {
-            justify-content: flex-end;
-        }
-
-        .message.received {
-            justify-content: flex-start;
-        }
-
-        .message-content {
-            background: white;
-            padding: 1rem;
-            border-radius: 15px;
-            max-width: 70%;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            position: relative;
-        }
-
-        .message.sent .message-content {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-
-        .message.received .message-content {
-            background: #e9ecef;
-            color: #333;
-        }
-
-        .message-sender {
-            font-weight: bold;
-            font-size: 0.9rem;
-            margin-bottom: 0.25rem;
-        }
-
-        .message-text {
-            line-height: 1.4;
-        }
-
-        .message-time {
-            font-size: 0.8rem;
-            opacity: 0.7;
-            margin-top: 0.25rem;
-        }
-
-        .chat-input {
-            padding: 1rem 2rem;
-            background: white;
-            border-radius: 0 0 20px 20px;
-            border-top: 1px solid #e0e0e0;
-        }
-
-        .input-group {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .message-input {
-            flex: 1;
-            padding: 1rem;
-            border: 2px solid #e0e0e0;
-            border-radius: 25px;
-            font-size: 1rem;
-            outline: none;
-            transition: border-color 0.3s ease;
-        }
-
-        .message-input:focus {
-            border-color: #667eea;
-        }
-
-        .send-btn {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            padding: 1rem 2rem;
-            border-radius: 25px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .send-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-
-        .welcome-message {
-            text-align: center;
-            color: #666;
-            padding: 2rem;
-            font-style: italic;
-        }
-
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-            }
-            
-            .chat-container {
-                height: 500px;
-            }
-            
-            .input-group {
-                flex-direction: column;
-            }
-            
-            .send-btn {
-                width: 100%;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="stylesheet.css">
 </head>
 <body>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main">
         <div class="nav-container">
             <a href="index.html" class="logo">Study Buddy</a>
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
-                <li><a href="matching.html">Register</a></li>
-                <li><a href="chat.html">Chat</a></li>
+                <li><a href="matching.html">Matches</a></li>
+                <li><a href="groups.html">Groups</a></li>
+                <li><a href="chat.html" aria-current="page">Chat</a></li>
             </ul>
         </div>
     </nav>
 
-    <div class="container">
-        <div class="chat-container">
-            <div class="chat-header">
-                Study Buddy Chat
-            </div>
-            
-            <div class="chat-messages" id="chatMessages">
-                <div class="welcome-message">
-                    Welcome to Study Buddy Chat! Start a conversation with your study partners.
+    <main class="container">
+        <div class="panel">
+            <h1 id="chatTitle">Chat</h1>
+            <ul class="chat-people" id="chatPeople" aria-label="Your chats"></ul>
+            <p class="center" id="chatEmpty" hidden>Choose someone from <a href="matching.html">your matches</a> to start a chat.</p>
+            <form id="chatForm">
+                <p class="center muted">Demo: replies are automatic.</p>
+                <ul class="chat-messages" id="chatMessages" aria-live="polite" aria-label="Messages" tabindex="0"></ul>
+                <div class="chat-form">
+                    <input type="text" class="message-input" id="messageInput" placeholder="Type your message..." aria-label="Message" autocomplete="off">
+                    <button type="submit" class="btn">Send</button>
                 </div>
-            </div>
-            
-            <div class="chat-input">
-                <div class="input-group">
-                    <input type="text" class="message-input" id="messageInput" placeholder="Type your message...">
-                    <button class="send-btn" id="sendBtn">Send</button>
-                </div>
-            </div>
+            </form>
         </div>
-    </div>
+    </main>
 
-    <script>
-        // Simple Chat System
-        class SimpleChat {
-            constructor() {
-                this.messages = JSON.parse(localStorage.getItem('studyBuddyMessages')) || [];
-                this.setupEventListeners();
-                this.displayMessages();
-            }
-
-            setupEventListeners() {
-                const sendBtn = document.getElementById('sendBtn');
-                const messageInput = document.getElementById('messageInput');
-                
-                sendBtn.addEventListener('click', () => this.sendMessage());
-                messageInput.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        this.sendMessage();
-                    }
-                });
-            }
-
-            sendMessage() {
-                const messageInput = document.getElementById('messageInput');
-                const message = messageInput.value.trim();
-                
-                if (message) {
-                    const newMessage = {
-                        id: Date.now(),
-                        text: message,
-                        sender: 'You',
-                        timestamp: new Date().toLocaleTimeString(),
-                        type: 'sent'
-                    };
-                    
-                    this.messages.push(newMessage);
-                    this.displayMessage(newMessage);
-                    messageInput.value = '';
-                    
-                    // Simulate response
-                    setTimeout(() => this.simulateResponse(), 1000);
-                    
-                    // Save to localStorage
-                    localStorage.setItem('studyBuddyMessages', JSON.stringify(this.messages));
-                }
-            }
-
-            displayMessage(message) {
-                const chatMessages = document.getElementById('chatMessages');
-                
-                // Remove welcome message if it exists
-                const welcomeMessage = chatMessages.querySelector('.welcome-message');
-                if (welcomeMessage) {
-                    welcomeMessage.remove();
-                }
-                
-                const messageDiv = document.createElement('div');
-                messageDiv.className = `message ${message.type}`;
-                messageDiv.innerHTML = `
-                    <div class="message-content">
-                        <div class="message-sender">${message.sender}</div>
-                        <div class="message-text">${message.text}</div>
-                        <div class="message-time">${message.timestamp}</div>
-                    </div>
-                `;
-                
-                chatMessages.appendChild(messageDiv);
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            }
-
-            simulateResponse() {
-                const responses = [
-                    "That's a great question! Let me help you with that.",
-                    "I understand. Let's work through this together.",
-                    "I have the same issue. Maybe we can study this topic together?",
-                    "Perfect! I'm available for a study session this week.",
-                    "I found some helpful resources. I'll share them with you.",
-                    "That's interesting! I'd love to discuss this further.",
-                    "I'm struggling with the same concept. Let's help each other!",
-                    "Great idea! When would you like to meet up?"
-                ];
-                
-                const response = responses[Math.floor(Math.random() * responses.length)];
-                const botMessage = {
-                    id: Date.now(),
-                    text: response,
-                    sender: 'Study Buddy',
-                    timestamp: new Date().toLocaleTimeString(),
-                    type: 'received'
-                };
-                
-                this.messages.push(botMessage);
-                this.displayMessage(botMessage);
-                
-                // Save to localStorage
-                localStorage.setItem('studyBuddyMessages', JSON.stringify(this.messages));
-            }
-
-            displayMessages() {
-                const chatMessages = document.getElementById('chatMessages');
-                
-                if (this.messages.length === 0) {
-                    return;
-                }
-                
-                // Remove welcome message
-                const welcomeMessage = chatMessages.querySelector('.welcome-message');
-                if (welcomeMessage) {
-                    welcomeMessage.remove();
-                }
-                
-                // Display all messages
-                this.messages.forEach(message => {
-                    this.displayMessage(message);
-                });
-            }
-        }
-
-        // Initialize chat
-        document.addEventListener('DOMContentLoaded', () => {
-            new SimpleChat();
-        });
-    </script>
+    <script src="studybuddy.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>

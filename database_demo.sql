@@ -2,6 +2,8 @@
 -- Demonstrates SQL skills for portfolio
 -- Author: Simbil Nessek
 
+-- For MySQL 8. To run it again, drop the student_management database first.
+
 -- Create database
 CREATE DATABASE student_management;
 USE student_management;
@@ -56,7 +58,8 @@ INSERT INTO students (student_id, first_name, last_name, email, program, year_le
 ('STU004', 'David', 'Wilson', 'david.wilson@university.ca', 'Engineering', 3, 3.2),
 ('STU005', 'Eva', 'Brown', 'eva.brown@university.ca', 'Mathematics', 2, 3.7),
 ('STU006', 'Frank', 'Miller', 'frank.miller@university.ca', 'Computer Science', 2, 3.4),
-('STU007', 'Grace', 'Taylor', 'grace.taylor@university.ca', 'Engineering', 4, 3.6);
+('STU007', 'Grace', 'Taylor', 'grace.taylor@university.ca', 'Engineering', 4, 3.6),
+('STU008', 'Henry', 'Clark', 'henry.clark@university.ca', 'Mathematics', 1, 3.1);
 
 -- Insert study groups
 INSERT INTO study_groups (group_id, group_name, subject, max_members) VALUES
@@ -197,6 +200,7 @@ WHERE gm.student_id IS NULL
 ORDER BY s.gpa DESC;
 
 -- Query 10: Create a view for easy access to student statistics
+-- EXISTS counts each student once, even one who is in several groups
 CREATE VIEW student_statistics AS
 SELECT 
     s.program,
@@ -204,10 +208,9 @@ SELECT
     ROUND(AVG(s.gpa), 2) AS avg_gpa,
     ROUND(MAX(s.gpa), 2) AS max_gpa,
     ROUND(MIN(s.gpa), 2) AS min_gpa,
-    COUNT(gm.student_id) AS students_in_groups,
-    ROUND(COUNT(gm.student_id) / COUNT(*) * 100, 1) AS participation_rate
+    SUM(EXISTS (SELECT 1 FROM group_members gm WHERE gm.student_id = s.student_id)) AS students_in_groups,
+    ROUND(AVG(EXISTS (SELECT 1 FROM group_members gm WHERE gm.student_id = s.student_id)) * 100, 1) AS participation_rate
 FROM students s
-LEFT JOIN group_members gm ON s.student_id = gm.student_id
 GROUP BY s.program;
 
 -- Query the view

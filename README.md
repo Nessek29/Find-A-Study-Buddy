@@ -1,93 +1,63 @@
-# Study Buddy - Find Your Study Partner
+# Study Buddy
 
-A web application that helps students connect with study partners based on their courses, learning styles, and availability.
+Find study partners who take your course and are free when you are. The app runs in the browser, with no libraries and nothing to install.
 
-## About
+![The Study Buddy home page](docs/home.png)
 
-I'm a Web Development and Internet Applications student at Algonquin College in Ottawa. This project was built to practice web development and help students find study partners.
+| Matches | Groups |
+| --- | --- |
+| ![Matches with scores and reasons](docs/matches.png) | ![Study groups](docs/groups.png) |
 
-## Projects
+**This is a demo.** The students are invented, chat replies are automatic, and everything you type stays in your browser. Connecting real people would need a server and accounts.
 
-### Study Buddy App
-A web application built with HTML, CSS, and JavaScript that matches students for study sessions.
+## Features
 
-**Features:**
-- User registration form
-- Matching algorithm based on courses and learning style
-- Chat system for communication
-- Responsive design for mobile and desktop
+- Matches ranked by a score, with the reasons shown
+- Study groups you can join, leave or create, with a limit on places
+- A separate, saved chat for each study partner
+- Works with a keyboard and on phones
 
-**Technologies:** HTML5, CSS3, JavaScript, Bootstrap
+## How matching works
 
-### Student Management System
-A Python application for managing student data and study groups.
+| In common | Points |
+| --- | --- |
+| Course | 50 |
+| At least one free time | 30 |
+| Education level | 10 |
+| Learning style | 10 |
 
-**Features:**
-- Object-oriented design with Student and StudyGroup classes
-- Data processing with JSON and CSV
-- Study group matching
-- Statistics and analytics
+People with fewer than 30 points are not shown.
 
-**Technologies:** Python, JSON, CSV, OOP
+## Run it
 
-### Portfolio Website
-A React portfolio website to showcase my projects.
+Open `index.html` in a browser.
 
-**Features:**
-- Modern React components
-- Responsive design
-- Smooth animations
-- Project showcase
+## Test it
 
-**Technologies:** React, Styled Components, Framer Motion
+```bash
+npm test
+```
 
-### SQL Database Demo
-SQL scripts demonstrating database management skills.
+```bash
+python -m unittest discover tests
+```
 
-**Features:**
-- Database schema design
-- Complex queries with JOINs
-- Data analytics and reporting
-- Performance optimization
+The first needs [Node.js](https://nodejs.org) 20 or newer, the second Python 3.9 or newer. Neither needs any packages.
 
-**Technologies:** SQL, MySQL, PostgreSQL
+## How it is built
 
-## Skills
+| File | Job |
+| --- | --- |
+| `studybuddy.js` | Matching, groups and checks on saved data |
+| `script.js` | The code for the pages |
+| `stylesheet.css` | The style for every page |
+| `tests/` | Tests for the JavaScript and the Python |
 
-**Programming Languages:**
-- JavaScript (ES6+, DOM manipulation)
-- Python (OOP, data processing)
-- HTML5/CSS3 (responsive design)
-- SQL (database queries)
+## Also in this repository
 
-**Frameworks & Tools:**
-- React (components, hooks)
-- Bootstrap (responsive design)
-- Git/GitHub (version control)
-- JSON/CSV (data processing)
+- **`student_management_system.py`** covers the same idea in Python: students, groups, recommendations, JSON storage and CSV export. Run `python student_management_system.py` for a demo.
+- **`database_demo.sql`** is a MySQL 8 schema with sample data and ten queries.
 
-## Contact
+## Author
 
-- Email: simbil.s.nessek@email.com
-- LinkedIn: linkedin.com/in/simbilnessek
-- GitHub: github.com/simbilnessek
-- Location: Ottawa, ON
-
-## How to Run
-
-**Study Buddy App:**
-1. Open `index.html` in your browser
-2. No installation required
-
-**Python System:**
-1. Run `python student_management_system.py`
-2. Install requirements: `pip install -r requirements.txt`
-
-**React Portfolio:**
-1. `cd react-portfolio`
-2. `npm install`
-3. `npm start`
-
-**SQL Demo:**
-1. Run `database_demo.sql` in any SQL database
-2. For SQLite: `sqlite3 student_management.db < database_demo.sql`
+Simbil Nessek, Ottawa. [GitHub](https://github.com/Nessek29) · [LinkedIn](https://www.linkedin.com/in/simbil-nessek-7916a1285/)
